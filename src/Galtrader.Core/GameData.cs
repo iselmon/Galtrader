@@ -119,7 +119,10 @@ public static class GameData
         new("Viper class GalPol ship", 70, 2, 3, 50, 3, 9, 200000, 1, 8, 85, 70),
         new("Cobra Class free trader", 100, 1, 5, 200, 3, 0, 200000, 1, 10, 95, 85),
         new("Python class transport", 95, 1, 2, 350, 2, 3, 200000, .75, 12, 95, 80),
-        new("Adder class fighter", 50, 2, 5, 50, 4, 200500, -500, 1.25, 8, 90, 65),
+        // The original DATA line read "...,4,200500,-500,..." with rarity and cost garbled, so the
+        // Adder could never be sold (rarity >= 9) and would have cost -500. Corrected to the evident
+        // intent: rarity 5 (like the Asp), list price 200,500.
+        new("Adder class fighter", 50, 2, 5, 50, 4, 5, 200500, 1.25, 8, 90, 65),
         new("Ophidion class scout ship", 110, 2, 4, 100, 4, 7, 204000, 1.5, 15, 95, 90),
         new("Asp class luxury yacht", 120, 2, 4, 150, 3, 5, 205000, 1, 10, 83, 70),
         new("Krait class fighter", 30, 3, 5, 50, 4, 6, 199950, 1.25, 7, 80, 70),

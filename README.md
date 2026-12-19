@@ -135,8 +135,10 @@ every 15 seconds when changed and on shutdown.
   `exist()` array is really cleared before missile targeting, laser damage uses the
   damage value when equipment is destroyed (`damange` typo), Thargoids never "wimp
   out" (`t(ship)` typo), the ship dealer fits the right laser for Excimer/X-ray ships,
-  the first-in primary cargo is the largest stack, and the found-equipment scanner
-  extends the scan range like a purchased one. Planet names are unique per galaxy.
+  the first-in primary cargo is the largest stack, the found-equipment scanner
+  extends the scan range like a purchased one, and the Adder's garbled DATA entry
+  (rarity 200500, cost -500, so it was never for sale) reads rarity 5 and cost 200,500.
+  Planet names are unique per galaxy.
 
 ## Configuration
 
