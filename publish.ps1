@@ -1,0 +1,22 @@
+# Builds self-contained, single-file server + client packages.
+# Usage:  .\publish.ps1                 (win-x64 and linux-x64)
+#         .\publish.ps1 linux-arm64     (any runtime identifiers you name)
+param([string[]]$Runtimes = @("win-x64", "linux-x64"))
+
+# "Continue" rather than "Stop": Windows PowerShell 5.1 would otherwise abort on any
+# informational text dotnet writes to stderr. Failures are caught through $LASTEXITCODE.
+$ErrorActionPreference = "Continue"
+$root = Split-Path -Parent $MyInvocation.MyCommand.Path
+foreach ($rid in $Runtimes) {
+    $out = Join-Path $root "publish\$rid"
+    Write-Host "==> $rid -> $out"
+    foreach ($proj in @("src\Galtrader.Server", "src\Galtrader.Client")) {
+        dotnet publish (Join-Path $root $proj) -c Release -r $rid --self-contained true `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none `
+            -o $out -nologo -v q
+        if ($LASTEXITCODE -ne 0) { throw "publish failed for $proj ($rid)" }
+    }
+    Copy-Item (Join-Path $root "galtrader.conf") $out -Force
+    Copy-Item (Join-Path $root "README.md") $out -Force
+    Get-ChildItem $out | Format-Table Name, @{n = "MB"; e = { [math]::Round($_.Length / 1MB, 1) } } -AutoSize
+}
