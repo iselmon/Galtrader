@@ -185,7 +185,7 @@ public sealed partial class GameSession
         // first player to arrive here - initialize everything....
         InitPlanetMarket();
         GenerateArrivalShips();
-        if (pt.Zone == 1) WarZone();
+        if (pt.Zone == 1 && !SafeJump) WarZone();
         GalacticFleet();
         if (pr.Rank > 3 && pr.Legal > 2) Commandos();
         if (pr.Rank > 1 && pr.Legal > 2) PoliceTrap();
@@ -195,9 +195,17 @@ public sealed partial class GameSession
         DescribeVicinity();
     }
 
+    // ---- difficulty knobs from galtrader.conf (not in the original game) ----
+    /// <summary>True while the trader is still within the configured number of safe jumps.</summary>
+    private bool SafeJump => pr.Moves <= _cfg.SafeJumps;
+    private double encScale => _cfg.EncounterScale;
+    private double thargScale => _cfg.ThargoidScale;
+    private double aggrScale => _cfg.AggressionScale;
+
     // determine ships present on completing jump (2300, after 1900)
     private void GenerateArrivalShips()
     {
+        bool safe = SafeJump;
         bool skipAuthorities = (pt.Zone == 2 && rnd > .5) || (pt.Zone == 3 && rnd > .2) || pt.Zone == 4;
         if (!skipAuthorities)
         {
@@ -233,7 +241,8 @@ public sealed partial class GameSession
         for (int i = 1; i <= pt.Government; i++)
         {
             double a = rnd;
-            if (a > .7)
+            bool shipHere = !safe && a > GameConfig.Scaled(.7, encScale);
+            if (shipHere)
             {
                 // arbitrary ships other than police
                 noship++;
@@ -259,13 +268,14 @@ public sealed partial class GameSession
                 ts.SMissile = s(10).MMissile;
                 SetUser(ts, "-");
             }
-            if (a > .7) t[(int)noship].SIntent = 0;
+            if (shipHere) t[(int)noship].SIntent = 0;
         }
         double aa = rnd;
         double where = 5;
         double b = 0;
         if ((aa > .9 && pt.Zone > 4) || (aa > .3 && pt.Zone == 1) || pt.Zone == 4)
             b = Int((pr.Thargoid / 1.5) * rnd + 1);
+        b = safe ? 0 : Int(b * thargScale);
         if (b > 3 && rnd > .78)
         {
             // thargoid mothership
@@ -293,9 +303,9 @@ public sealed partial class GameSession
                 SetUser(ts, "TH" + Str(noship));
             }
         }
-        if (pr.Moves > 25 || debug == 1)
+        if ((pr.Moves > 25 && !safe) || debug == 1)
         {
-            if (rnd > .965 || debug == 1)
+            if (rnd > GameConfig.Scaled(.965, encScale) || debug == 1)
             {
                 // exotic ship encounter
                 noship++;
@@ -354,7 +364,7 @@ public sealed partial class GameSession
             }
         }
         // far away thargs appear when someone jumps into a WZ.
-        double b = (pt.Zone == 1 && noship < 140) ? Int(pr.Thargoid * rnd + 3) : 0;
+        double b = (pt.Zone == 1 && noship < 140 && !SafeJump) ? Int((pr.Thargoid * rnd + 3) * thargScale) : 0;
         double where = Int(50 + 50 * rnd);
         for (int a1 = 1; a1 <= b; a1++)
         {
@@ -437,7 +447,7 @@ public sealed partial class GameSession
     // ---------------------- war zone (4500) ------------------------------
     private void WarZone()
     {
-        double fighters = Int(pr.Moves / 8 * rnd + 4) + Int(5 * rnd);
+        double fighters = Int((Int(pr.Moves / 8 * rnd + 4) + Int(5 * rnd)) * encScale);
         double fightpos = Int(5 * rnd + 5);
         if (fighters > 40) fighters = 40;
         for (int i = 1; i <= fighters && noship < GameData.MaxShips; i++)
@@ -720,24 +730,25 @@ public sealed partial class GameSession
         else ts.SIntent = 2;
     }
 
+    // The attack probabilities below are the original ones scaled by pirate_aggression.
     private void PirateAction(Target ts)
     {
-        if (ts.SIntent == 0 && rnd > .4) ts.SIntent = 3;
-        else if (rnd > .4) ts.SIntent = 2;
+        if (ts.SIntent == 0 && rnd > GameConfig.Scaled(.4, aggrScale)) ts.SIntent = 3;
+        else if (rnd > GameConfig.Scaled(.4, aggrScale)) ts.SIntent = 2;
         if (ts.SIntent == 0) ts.SIntent = rnd > .5 ? 6 : 4;
     }
 
     private void TraderAction(Target ts)
     {
         // if ship is not a transport then there is chance it will sit and attack
-        if (ts.SIntent == 0 && ts.Ship != 3 && rnd > .3) ts.SIntent = 3;
+        if (ts.SIntent == 0 && ts.Ship != 3 && rnd > GameConfig.Scaled(.3, aggrScale)) ts.SIntent = 3;
         if (ts.SIntent == 0 && rnd > .5) ts.SIntent = 4;
         if (ts.SIntent == 0 && rnd > .5) ts.SIntent = 5;
     }
 
     private void ScoutAction(Target ts)
     {
-        if (ts.SIntent == 0) ts.SIntent = rnd > .4 ? 2 : 5;
+        if (ts.SIntent == 0) ts.SIntent = rnd > GameConfig.Scaled(.4, aggrScale) ? 2 : 5;
     }
 
     private void FleetAction(Target ts)

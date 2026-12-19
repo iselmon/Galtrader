@@ -899,6 +899,38 @@ The file uses the original `key : value` format.
 | `ECM_COST`, `LSJ_COST`, `CLOAK_COST` | 2, 4, 3 | Energy per turn while the system is on. |
 | `lock_wait_seconds` | 60 | How long a session waits for a busy record before giving up. |
 | `save_interval_seconds` | 15 | Autosave interval for `galaxy.json`. |
+| `difficulty` | normal | Preset: `easy`, `normal` (the original game) or `hard`. See below. |
+| `encounter_rate` | 100 | Percent of the original chance that pirates, traders and exotic ships are waiting when you arrive, and of the size of war-zone battles. |
+| `thargoid_rate` | 100 | Percent of the original number of Thargoids. `0` removes them. |
+| `pirate_aggression` | 100 | Percent of the original chance that a pirate, trader or scout decides to attack you rather than ignore or avoid you. |
+| `safe_jumps` | 0 | A new trader's first N jumps meet no hostile ships. Police, starbases and asteroids still appear. |
+
+### Difficulty
+
+The original game has no difficulty setting. This port adds one, chosen by the server
+operator in `galtrader.conf`; it applies to every trader and is read when the server
+starts, so restart the server after changing it. The startup log shows the values in
+effect.
+
+| Preset | `encounter_rate` | `thargoid_rate` | `pirate_aggression` | `safe_jumps` |
+| --- | --- | --- | --- | --- |
+| `easy` | 60 | 50 | 60 | 5 |
+| `normal` | 100 | 100 | 100 | 0 |
+| `hard` | 150 | 150 | 130 | 0 |
+
+Give any of the four keys after `difficulty` to override that part of the preset. The
+percentages run from 0 to 500. For a quiet trading game try:
+
+```
+difficulty : easy
+thargoid_rate : 0
+safe_jumps : 10
+```
+
+What the settings do not change: police and starbases (your legal status decides how
+they treat you), asteroids, the Galactic Fleet, the loan rules, prices and the
+hazards of landing. Thargoid warning messages still arrive on schedule even when
+`thargoid_rate` is 0.
 
 ### Data files
 
@@ -936,6 +968,7 @@ network or behind an SSH tunnel.
 | `The trading center is closed by government order.` | The world is in turmoil; jump away and come back later. |
 | Messages appear in the middle of what I was typing | ComLink messages are delivered at every prompt; finish or RETURN and read the text window. |
 | The server says `Cannot listen on port` | Another program uses the port; pick another with `--port` or in `galtrader.conf`. |
+| Pirates and Thargoids kill me every few jumps | Ask the server operator to set `difficulty : easy`, or `thargoid_rate` and `safe_jumps`, in `galtrader.conf` (section 19). Stay clean, fit an escape capsule and prefer high-law worlds in zone 5 or above. |
 
 ---
 

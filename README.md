@@ -149,6 +149,18 @@ every 15 seconds when changed and on shutdown.
 `save_interval_seconds`. Command line: `--config file`, `--port N`, `--data dir`,
 `--bang`.
 
+### Difficulty
+
+The original game has no difficulty setting; this port adds one to `galtrader.conf`.
+`difficulty : easy | normal | hard` picks a preset (`normal` is the original game), and
+four optional keys override it: `encounter_rate` (chance of pirates, traders and exotic
+ships waiting at a world, and the size of war-zone battles), `thargoid_rate` (number of
+Thargoids, 0 removes them), `pirate_aggression` (chance that a pirate, trader or scout
+chooses to attack you) and `safe_jumps` (no hostile ships for a new trader's first N
+jumps). The rates are percentages of the original values, 0 to 500. Settings are
+server-wide and read at start-up; the server logs the effective values. Police,
+starbases, asteroids, the Galactic Fleet, the loan rules and prices are unaffected.
+
 ## Tests
 
 ```bash

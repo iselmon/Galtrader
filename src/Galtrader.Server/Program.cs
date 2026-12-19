@@ -45,6 +45,7 @@ public static class Program
         _logPath = Path.IsPathRooted(cfg.LogFile) ? cfg.LogFile : Path.Combine(baseDir, cfg.LogFile);
 
         Log($"Galactic Trader v. {GameData.Version} server starting (security {cfg.Security}, config {Path.GetFullPath(configPath)})");
+        Log($"Difficulty: {cfg.DifficultySummary()}");
         _store = GalaxyStore.Load(cfg, Path.Combine(baseDir, "galaxy.json"));
         _store.Log = Log;
         int parked = _store.ParkOrphanedPlayers();
