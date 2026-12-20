@@ -547,6 +547,28 @@ public sealed partial class GameSession
         return a == _cfg.OverrideMode;
     }
 
+    // ---------------- trading computer persistence (not in the original) ----------------
+    /// <summary>Copies one world's row of the trading computer table into the player record.</summary>
+    private void StoreTradeComputer(int planetIdx)
+    {
+        var row = new int[GameData.NtCargo + 1];
+        row[0] = tracomp[planetIdx, GameData.NtCargo + 3];
+        for (int i = 1; i <= GameData.NtCargo; i++) row[i] = tracomp[planetIdx, i];
+        pr.TradeData[name(planetIdx)] = row;
+    }
+
+    /// <summary>Rebuilds the session's trading computer table from the player record (after revival).</summary>
+    private void LoadTradeComputer()
+    {
+        Array.Clear(tracomp);
+        for (int p = 1; p <= numplanets; p++)
+        {
+            if (!pr.TradeData.TryGetValue(name(p), out var row) || row.Length < GameData.NtCargo + 1) continue;
+            tracomp[p, GameData.NtCargo + 3] = row[0];
+            for (int i = 1; i <= GameData.NtCargo; i++) tracomp[p, i] = row[i];
+        }
+    }
+
     // ==================================================================
     //                 Initializations + Start Game (600-611)
     // ==================================================================
@@ -610,6 +632,7 @@ public sealed partial class GameSession
             if (PlayerFind(pr.Username)) PlayerDelete();
             PlayerFree();
             pr = op.Clone();
+            LoadTradeComputer();
             Print("Successful revival from suspended animation.");
             if (pr.Energy < 0)
             {

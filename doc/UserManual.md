@@ -187,7 +187,7 @@ A sensible first session:
    choices; agricultural worlds sell food cheaply, industrial worlds want it.
 3. `t` then `f` to fill your fuel tanks. Fuel is measured in light years.
 4. `q` to leave the trading center, `j` to jump to a nearby world, `l` to land, sell.
-5. Save up for a **Trading Computer** (cheap, remembers prices on every world you visit),
+5. Save up for a **Trading Computer** (cheap, remembers prices on every world you visit, even between sessions),
    an **Escape Capsule** (insurance against losing everything) and a better laser.
 
 ---
@@ -376,8 +376,13 @@ to the capacity of your racks. Equipment lost in combat (`... DESTROYED!`) is si
 
 ### The trading computer (`u`)
 
-Once fitted, the computer updates its records every time you land. Its `QUERY COMPUTER>`
-menu:
+Once fitted, the computer updates its records every time you land. It keeps a running
+average of the prices it has seen on each world, with the number of landings that went
+into it shown as "Samples". Prices on a world are regenerated around each commodity's
+base price whenever a world is visited afresh, so the figures are estimates. The table
+is saved with your trader when you suspend, disconnect or are parked by a server
+shutdown, and is restored when you are revived. It survives changing ship; it is only
+lost when you die or retire. Its `QUERY COMPUTER>` menu:
 
 | Command | What it does |
 | --- | --- |

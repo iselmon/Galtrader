@@ -559,6 +559,7 @@ public sealed partial class GameSession
                 if (n != 0) tracomp[pr.Planet, i] = (int)Int(tracomp[pr.Planet, i] / (double)(n + 1));
             }
             tracomp[pr.Planet, GameData.NtCargo + 3] = n + 1;
+            StoreTradeComputer(pr.Planet);
         }
         pr.TimeOwned++;
         double a = (pr.MaxFuel - pr.Fuel) * fuelprice + 10;

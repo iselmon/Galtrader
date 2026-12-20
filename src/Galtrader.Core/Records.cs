@@ -143,11 +143,20 @@ public sealed class PlayerRecord
     public double RandomKey { get; set; }
     public int Cloak { get; set; }
 
+    /// <summary>
+    /// Trading computer memory, keyed by world name. Each row holds the sample count in
+    /// element 0 and the averaged price of commodities 1..NtCargo. Not in the original,
+    /// which kept the table in session memory only; here it is saved with the trader.
+    /// </summary>
+    public Dictionary<string, int[]> TradeData { get; set; } = new(StringComparer.Ordinal);
+
     public PlayerRecord Clone()
     {
         var p = (PlayerRecord)MemberwiseClone();
         p.Equip = (double[])Equip.Clone();
         p.Cargo = (double[])Cargo.Clone();
+        p.TradeData = new Dictionary<string, int[]>(StringComparer.Ordinal);
+        foreach (var kv in TradeData) p.TradeData[kv.Key] = (int[])kv.Value.Clone();
         return p;
     }
 }

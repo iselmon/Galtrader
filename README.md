@@ -139,6 +139,9 @@ every 15 seconds when changed and on shutdown.
   extends the scan range like a purchased one, and the Adder's garbled DATA entry
   (rarity 200500, cost -500, so it was never for sale) reads rarity 5 and cost 200,500.
   Planet names are unique per galaxy.
+* The trading computer's price table is saved with the trader and restored on revival
+  from suspended animation. The original kept it in program memory, so it was lost at
+  every logout.
 
 ## Configuration
 
