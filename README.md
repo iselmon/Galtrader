@@ -58,20 +58,20 @@ To hand out binaries that need no .NET installation, publish self-contained sing
 packages. From Windows:
 
 ```powershell
-.\publish.ps1 win-x64 linux-x64
+.\publish.ps1 win-x64 linux-x64 osx-arm64 osx-x64
 ```
 
 From Linux or macOS:
 
 ```bash
-./publish.sh linux-x64 linux-arm64
+./publish.sh linux-x64 linux-arm64 osx-arm64 osx-x64
 ```
 
 Each package lands in `publish/<runtime>/` with `Galtrader.Server`, `Galtrader.Client`,
 `galtrader.conf` and this README (about 68 MB per executable). Supported runtime
 identifiers: `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`.
 Visual Studio users can instead right-click a project, choose Publish and pick the
-`linux-x64` or `win-x64` profile under `Properties/PublishProfiles`.
+`win-x64`, `linux-x64`, `osx-arm64` or `osx-x64` profile under `Properties/PublishProfiles`.
 
 On the Linux machine:
 
@@ -83,6 +83,27 @@ chmod +x Galtrader.Server Galtrader.Client
 
 Any Linux terminal emulator works for the client (80x24 or larger, UTF-8). The server
 needs only an open TCP port; players on Windows, Linux or macOS can share one galaxy.
+
+### macOS
+
+Use `osx-arm64` for Apple silicon (M1 and later) and `osx-x64` for Intel Macs. A package
+built on Windows or Linux arrives without the execute bit, with the quarantine flag that
+macOS puts on downloads, and without a code signature, which macOS requires on Apple
+silicon. `macos-setup.sh`, copied into every macOS package, fixes all three with an
+ad-hoc signature. In Terminal, in the package folder:
+
+```bash
+sh macos-setup.sh
+./Galtrader.Server
+./Galtrader.Client localhost:6417
+```
+
+If Gatekeeper still shows "cannot be opened because the developer cannot be verified",
+open System Settings > Privacy & Security and click Open Anyway, or run the two
+commands the script uses by hand: `xattr -d com.apple.quarantine Galtrader.Server` and
+`codesign --force --sign - Galtrader.Server`. Packages published on the Mac itself
+(`./publish.sh osx-arm64`) are signed ad hoc by the .NET SDK and need no preparation.
+Terminal.app and iTerm2 both work for the client; set the window to at least 80x24.
 
 Game state lives in `data/galaxy.json` next to `galtrader.conf` (planets, traders in
 game, suspended games, hall of fame, accounts, saved option toggles). It is written

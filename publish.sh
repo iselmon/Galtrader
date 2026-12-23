@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds self-contained, single-file server + client packages.
 # Usage:  ./publish.sh                 (linux-x64 only)
-#         ./publish.sh linux-x64 linux-arm64 win-x64
+#         ./publish.sh linux-x64 linux-arm64 osx-arm64 osx-x64 win-x64
 set -euo pipefail
 root="$(cd "$(dirname "$0")" && pwd)"
 rids=("$@")
@@ -15,6 +15,12 @@ for rid in "${rids[@]}"; do
       -o "$out" -nologo -v q
   done
   cp "$root/galtrader.conf" "$root/README.md" "$out/"
-  case "$rid" in linux*|osx*) chmod +x "$out/Galtrader.Server" "$out/Galtrader.Client" ;; esac
+  case "$rid" in
+    linux*) chmod +x "$out/Galtrader.Server" "$out/Galtrader.Client" ;;
+    osx*)   chmod +x "$out/Galtrader.Server" "$out/Galtrader.Client"
+            cp "$root/macos-setup.sh" "$out/"
+            # publishing on a Mac signs ad hoc already; signing again is harmless
+            command -v codesign >/dev/null && codesign --force --sign - "$out/Galtrader.Server" "$out/Galtrader.Client" ;;
+  esac
   ls -lh "$out"
 done

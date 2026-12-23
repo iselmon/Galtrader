@@ -1,7 +1,7 @@
 # Builds self-contained, single-file server + client packages.
 # Usage:  .\publish.ps1                 (win-x64 and linux-x64)
-#         .\publish.ps1 linux-arm64     (any runtime identifiers you name)
-param([string[]]$Runtimes = @("win-x64", "linux-x64"))
+#         .\publish.ps1 osx-arm64 osx-x64   (any runtime identifiers you name)
+param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Runtimes = @("win-x64", "linux-x64"))
 
 # "Continue" rather than "Stop": Windows PowerShell 5.1 would otherwise abort on any
 # informational text dotnet writes to stderr. Failures are caught through $LASTEXITCODE.
@@ -18,5 +18,6 @@ foreach ($rid in $Runtimes) {
     }
     Copy-Item (Join-Path $root "galtrader.conf") $out -Force
     Copy-Item (Join-Path $root "README.md") $out -Force
+    if ($rid -like "osx*") { Copy-Item (Join-Path $root "macos-setup.sh") $out -Force }
     Get-ChildItem $out | Format-Table Name, @{n = "MB"; e = { [math]::Round($_.Length / 1MB, 1) } } -AutoSize
 }

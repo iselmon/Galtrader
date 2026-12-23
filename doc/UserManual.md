@@ -85,9 +85,24 @@ and the README. Copy such a folder anywhere and run the executables directly:
 
 ```
 Galtrader.Server.exe                 # Windows
-./Galtrader.Server                   # Linux / macOS (chmod +x first)
+./Galtrader.Server                   # Linux (chmod +x first) / macOS (see below)
 Galtrader.Client.exe myserver:6417
 ```
+
+On a Mac, use the `osx-arm64` package for Apple silicon or `osx-x64` for an Intel Mac.
+Before the first start, open Terminal in the package folder and run `sh macos-setup.sh`
+once. It makes the two programs executable, removes the quarantine flag that macOS puts
+on downloaded files and applies the ad-hoc code signature that macOS requires. Then
+start the server and client as on Linux:
+
+```
+sh macos-setup.sh
+./Galtrader.Server
+./Galtrader.Client localhost:6417
+```
+
+If macOS still reports that the developer cannot be verified, open System Settings,
+Privacy & Security, and choose Open Anyway.
 
 ### Using telnet instead of the client
 
