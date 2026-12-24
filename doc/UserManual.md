@@ -42,19 +42,26 @@ in orbit, trade messages over the ComLink, wire them credits or shoot at them.
 
 ## 1. Getting started
 
-The game has two programs:
+The game has three programs:
 
 | Program | Role |
 | --- | --- |
 | `Galtrader.Server` | Hosts the galaxy. Listens on a TCP port (6417 by default) and runs one game session per connection. Keeps everything in `data/galaxy.json`. |
+| `Galtrader.ClientGui` | The graphical client: a window with the 80x24 game screen, a server box, Connect and Disconnect buttons, text size buttons and Paste. Runs on Windows, Linux and macOS. On macOS it is packaged as `Galactic Trader.app`. |
 | `Galtrader.Client` | A small console terminal that connects to a server and shows the game. Any telnet client works too. |
+
+Both clients show exactly the same game; pick whichever you prefer. Everything in this
+manual applies to both unless it says otherwise.
 
 ### Requirements
 
-* A terminal window of at least 80 columns by 24 rows. The game draws a fixed 80x24
-  screen; a larger window is fine, a smaller one will scroll.
-* For the client: Windows Terminal, the classic Windows console, or any Linux/macOS
-  terminal emulator. The client enables ANSI processing itself.
+* For the graphical client: Windows 10 or later, macOS 11 or later, or a Linux desktop
+  (X11 or Wayland with XWayland; the usual desktop libraries `libX11`, `libICE`, `libSM`
+  and `fontconfig` must be present, which they are on any normal desktop installation).
+* For the console client: a terminal window of at least 80 columns by 24 rows. The game
+  draws a fixed 80x24 screen; a larger window is fine, a smaller one will scroll.
+  Windows Terminal, the classic Windows console, or any Linux/macOS terminal emulator
+  works; the client enables ANSI processing itself.
 * To build from source: the .NET 9 SDK (Visual Studio 2022 17.12 or later, or the
   `dotnet` command line). Published packages (see below) need nothing installed.
 
@@ -71,11 +78,30 @@ The first start takes a few seconds while the server "sets off the Big Bang" and
 machine) start a client:
 
 ```
-dotnet run --project src/Galtrader.Client -- localhost:6417
+dotnet run --project src/Galtrader.ClientGui -- localhost:6417
 ```
 
+or, for the console client, `dotnet run --project src/Galtrader.Client -- localhost:6417`.
 Replace `localhost` with the server's host name or IP address to play over a network.
 If you omit the argument the client connects to `localhost:6417`.
+
+### The graphical client
+
+`Galtrader.ClientGui` opens a window and connects to the address given on the command
+line, or to `localhost:6417` if none was given. The toolbar has:
+
+| Control | Effect |
+| --- | --- |
+| Server box | The `host:port` to connect to. Press RETURN in the box or click **Connect**. The port may be left out; 6417 is assumed. |
+| Connect / Disconnect | Start or end the connection. After a disconnect, or if the server could not be reached, correct the address and connect again without restarting the program. |
+| A- / A+ | Smaller or larger text. The window follows the text size. CTRL and minus, CTRL and plus and CTRL-0 do the same from the keyboard (Command on macOS). |
+| Paste | Types the text on the clipboard into the game, one keystroke at a time. Handy for a ComLink message. |
+
+The status text on the right shows what the connection is doing. Click in the black
+game area if your typing does not arrive; the cursor is a filled block when the game
+area has the keyboard and a hollow box when it does not. The keys in the next section
+work the same way in both clients, including CTRL-C, which is the game's emergency exit
+and not "copy".
 
 ### Starting from a published package
 
@@ -86,8 +112,12 @@ and the README. Copy such a folder anywhere and run the executables directly:
 ```
 Galtrader.Server.exe                 # Windows
 ./Galtrader.Server                   # Linux (chmod +x first) / macOS (see below)
-Galtrader.Client.exe myserver:6417
+Galtrader.ClientGui.exe myserver:6417   # graphical client (Windows; ./Galtrader.ClientGui on Linux)
+Galtrader.Client.exe myserver:6417      # console client
 ```
+
+The graphical client can also be started by double-clicking it; it then connects to
+`localhost:6417`, and you can type another address in its Server box.
 
 On a Mac, use the `osx-arm64` package for Apple silicon or `osx-x64` for an Intel Mac.
 Before the first start, open Terminal in the package folder and run `sh macos-setup.sh`
@@ -98,11 +128,14 @@ start the server and client as on Linux:
 ```
 sh macos-setup.sh
 ./Galtrader.Server
-./Galtrader.Client localhost:6417
+open "Galactic Trader.app"
 ```
 
-If macOS still reports that the developer cannot be verified, open System Settings,
-Privacy & Security, and choose Open Anyway.
+`Galactic Trader.app` is the graphical client; it can also be dragged to the
+Applications folder or the Dock once the setup script has run. The console client is
+started with `./Galtrader.Client localhost:6417`. If macOS still reports that the
+developer cannot be verified, open System Settings, Privacy & Security, and choose Open
+Anyway.
 
 ### Using telnet instead of the client
 
@@ -121,6 +154,7 @@ drawing). If the screen ever gets garbled press **CTRL-W** to repaint it.
 | RETURN | Enter a command or answer a prompt. Many prompts accept an empty RETURN as "cancel" or "default". |
 | BACKSPACE / DEL | Delete the last character typed. |
 | CTRL-W or CTRL-L | Repaint the whole screen. |
+| CTRL and plus / minus / 0 | Graphical client only: larger, smaller, default text size. |
 | CTRL-C | Emergency exit: your game is suspended at once and the save is locked for a while (see [CTRL-C](#ctrl-c)). Use `su` instead whenever you can. |
 | Any key at `--More--` | Continue. |
 
@@ -988,6 +1022,9 @@ network or behind an SSH tunnel.
 | `The trading center is closed by government order.` | The world is in turmoil; jump away and come back later. |
 | Messages appear in the middle of what I was typing | ComLink messages are delivered at every prompt; finish or RETURN and read the text window. |
 | The server says `Cannot listen on port` | Another program uses the port; pick another with `--port` or in `galtrader.conf`. |
+| The graphical client shows `Cannot connect to ...` | Same causes as the first row. Fix the address in the Server box and click Connect. |
+| Typing does nothing in the graphical client | Click inside the black game area to give it the keyboard; the cursor becomes a filled block. |
+| The graphical client does not start on Linux | Install the desktop libraries `libx11-6`, `libice6`, `libsm6` and `fontconfig` (names from Debian/Ubuntu), or run it from a desktop session rather than a bare console or SSH. |
 | Pirates and Thargoids kill me every few jumps | Ask the server operator to set `difficulty : easy`, or `thargoid_rate` and `safe_jumps`, in `galtrader.conf` (section 19). Stay clean, fit an escape capsule and prefer high-law worlds in zone 5 or above. |
 
 ---

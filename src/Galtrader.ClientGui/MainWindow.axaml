@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Galtrader.ClientGui"
+        x:Class="Galtrader.ClientGui.MainWindow"
+        Title="Galactic Trader"
+        Background="#1B1B1F"
+        SizeToContent="WidthAndHeight"
+        CanResize="True"
+        WindowStartupLocation="CenterScreen">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Background="#26262B" Padding="8,5">
+      <DockPanel LastChildFill="True">
+        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <TextBlock Text="Server" VerticalAlignment="Center" Foreground="#C8C8C8" />
+          <TextBox x:Name="HostBox" Width="190" Watermark="host:port" VerticalAlignment="Center" />
+          <Button x:Name="ConnectButton" Content="Connect" Click="OnConnectClick" VerticalAlignment="Center" />
+          <Button x:Name="DisconnectButton" Content="Disconnect" Click="OnDisconnectClick" VerticalAlignment="Center" IsEnabled="False" />
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+          <Button Content="A-" Click="OnSmallerClick" ToolTip.Tip="Smaller text (Ctrl -)" />
+          <Button Content="A+" Click="OnLargerClick" ToolTip.Tip="Larger text (Ctrl +)" />
+          <Button x:Name="PasteButton" Content="Paste" Click="OnPasteClick" ToolTip.Tip="Type the clipboard text into the game" />
+        </StackPanel>
+        <TextBlock x:Name="StatusText" Margin="12,0" VerticalAlignment="Center" Foreground="#9A9AA0"
+                   TextTrimming="CharacterEllipsis" Text="Not connected" />
+      </DockPanel>
+    </Border>
+    <local:TerminalControl x:Name="Term" />
+  </DockPanel>
+</Window>

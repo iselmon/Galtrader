@@ -12,7 +12,8 @@
 # Then start the game:
 #
 #     ./Galtrader.Server
-#     ./Galtrader.Client localhost:6417
+#     open "Galactic Trader.app"          # graphical client
+#     ./Galtrader.Client localhost:6417   # or the terminal client
 set -e
 cd "$(dirname "$0")"
 for f in Galtrader.Server Galtrader.Client; do
@@ -22,4 +23,11 @@ for f in Galtrader.Server Galtrader.Client; do
   codesign --force --sign - "$f"
   echo "prepared $f"
 done
-echo "Done. Start the server with ./Galtrader.Server and a client with ./Galtrader.Client localhost:6417"
+app="Galactic Trader.app"
+if [ -d "$app" ]; then
+  chmod +x "$app/Contents/MacOS/Galtrader.ClientGui"
+  xattr -dr com.apple.quarantine "$app" 2>/dev/null || true
+  codesign --force --deep --sign - "$app"
+  echo "prepared $app"
+fi
+echo "Done. Start the server with ./Galtrader.Server, then open \"Galactic Trader.app\" or run ./Galtrader.Client localhost:6417"

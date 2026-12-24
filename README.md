@@ -11,6 +11,7 @@ Galtrader.sln
 ├── src/Galtrader.Core      game logic, data tables, SMG-style display layer
 ├── src/Galtrader.Server    TCP service: hosts the galaxy, one game session per connection
 ├── src/Galtrader.Client    thin console terminal that connects to the server
+├── src/Galtrader.ClientGui graphical client (Avalonia) for Windows, Linux and macOS
 ├── tests/Galtrader.Tests   xUnit smoke tests driven through a scripted terminal
 ├── doc/UserManual.md       player and operator manual
 └── galtrader.conf          server configuration (same keys as the original)
@@ -35,7 +36,13 @@ Run the commands below from the folder containing `Galtrader.sln`.
    The server console accepts `who`, `players`, `saves`, `scores`, `planets`, `save`,
    `bang` (new galaxy), `unlock ID` and `quit`.
 
-2. Start one client per player, on the same or another machine:
+2. Start one client per player, on the same or another machine. The graphical client:
+
+   ```bash
+   dotnet run --project src/Galtrader.ClientGui -- localhost:6417
+   ```
+
+   or the console client:
 
    ```bash
    dotnet run --project src/Galtrader.Client -- localhost:6417
@@ -68,21 +75,36 @@ From Linux or macOS:
 ```
 
 Each package lands in `publish/<runtime>/` with `Galtrader.Server`, `Galtrader.Client`,
-`galtrader.conf` and this README (about 68 MB per executable). Supported runtime
-identifiers: `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`.
+`Galtrader.ClientGui` (on macOS wrapped as `Galactic Trader.app`), `galtrader.conf` and
+this README (about 68 MB per executable, 95 MB for the graphical client). Supported
+runtime identifiers: `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`,
+`osx-arm64`.
 Visual Studio users can instead right-click a project, choose Publish and pick the
 `win-x64`, `linux-x64`, `osx-arm64` or `osx-x64` profile under `Properties/PublishProfiles`.
 
 On the Linux machine:
 
 ```bash
-chmod +x Galtrader.Server Galtrader.Client
+chmod +x Galtrader.Server Galtrader.Client Galtrader.ClientGui
 ./Galtrader.Server              # or: ./Galtrader.Server --port 6417 --data /var/lib/galtrader
-./Galtrader.Client host:6417
+./Galtrader.ClientGui host:6417 # graphical client (needs a desktop session)
+./Galtrader.Client host:6417    # console client
 ```
 
-Any Linux terminal emulator works for the client (80x24 or larger, UTF-8). The server
-needs only an open TCP port; players on Windows, Linux or macOS can share one galaxy.
+Any Linux terminal emulator works for the console client (80x24 or larger, UTF-8). The
+graphical client needs an X11 or Wayland desktop with the usual `libX11`, `libICE`,
+`libSM` and `fontconfig` libraries. The server needs only an open TCP port; players on
+Windows, Linux or macOS can share one galaxy.
+
+### Graphical client
+
+`Galtrader.ClientGui` is an [Avalonia](https://avaloniaui.net/) application: one code
+base that runs natively on Windows, Linux and macOS. It contains a small VT100 emulator
+(`Galtrader.Core/Terminal/AnsiScreen.cs`, shared with the tests) that interprets the
+same byte stream the console client prints, so both clients show identical screens. The
+window has a server box with Connect/Disconnect, text size buttons (also CTRL plus/minus),
+a Paste button that types the clipboard into the game, and a status line. Keys are
+identical to the console client; CTRL-C is still the game's emergency exit.
 
 ### macOS
 
@@ -95,7 +117,8 @@ ad-hoc signature. In Terminal, in the package folder:
 ```bash
 sh macos-setup.sh
 ./Galtrader.Server
-./Galtrader.Client localhost:6417
+open "Galactic Trader.app"          # graphical client
+./Galtrader.Client localhost:6417   # console client
 ```
 
 If Gatekeeper still shows "cannot be opened because the developer cannot be verified",
